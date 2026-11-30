@@ -1,5 +1,11 @@
 # API Proxy Specification
 
+## Bloque Obligatorio de Seguridad
+
+- La `RAWG_API_KEY` nunca se incluye en el código del cliente ni en respuestas de error.
+- Todos los parámetros de entrada (`id`, `page`, `page_size`, `ordering`, `genres`, `platforms`) se validan antes de consultar RAWG.
+- El proxy aplica `helmet`, `cors` restringido y `express-rate-limit`.
+
 ## ADDED Requirements
 
 ### Requirement: Server-side API Key Protection

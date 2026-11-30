@@ -15,6 +15,12 @@ Una SPA en React pura que llame directamente a `https://api.rawg.io/api` obliga 
 - Autenticación de usuarios o base de datos persistente.
 - Despliegue específico en un proveedor cloud concreto (aunque `npm start` sirve cliente + API en un único proceso).
 
+## Bloque Obligatorio de Seguridad
+
+- **Protección de secretos**: `RAWG_API_KEY` reside exclusivamente en `.env` (excluido por `.gitignore`) y se inyecta únicamente en `server/rawgClient.js`. Prohibido usar prefijos `VITE_*` o exponer claves en respuestas HTTP.
+- **Sanitización del DOM**: Todo HTML externo (`game.description`) se sanea con `DOMPurify` (`ALLOWED_TAGS` estricta y `ALLOWED_ATTR: []`). Toda URL externa o de imagen se valida por protocolo (`https:` / `http:`) bloqueando `javascript:` y `data:`.
+- **Endurecimiento del servidor BFF**: `helmet`, `cors` restringido a `CLIENT_ORIGIN`, `express-rate-limit` en `/api/*`, validación estricta de `id` y parámetros de consulta, y mensajes de error genéricos sin trazas internas.
+
 ## Decisions
 
 1. **Patrón Backend-for-Frontend (BFF) con Express + Vite Proxy**:

@@ -1,5 +1,10 @@
 # Games Catalog Specification
 
+## Bloque Obligatorio de Seguridad
+
+- Las entradas de búsqueda del usuario se normalizan y limitan con `sanitizeSearchInput` antes de enviarse al proxy.
+- Los enlaces externos en la ficha de detalle se validan con `sanitizeExternalUrl` y usan `rel="noopener noreferrer"`.
+
 ## ADDED Requirements
 
 ### Requirement: Popular Games Listing and Pagination

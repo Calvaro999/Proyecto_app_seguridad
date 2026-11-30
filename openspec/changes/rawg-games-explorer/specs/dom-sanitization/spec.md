@@ -1,5 +1,10 @@
 # DOM Sanitization Specification
 
+## Bloque Obligatorio de Seguridad
+
+- Ningún HTML proveniente de la API se inyecta en el DOM sin pasar por `DOMPurify` con lista blanca estricta y `ALLOWED_ATTR: []`.
+- Ninguna URL externa o de imagen se renderiza sin validar protocolo (`https:` / `http:`), bloqueando `javascript:` y `data:`.
+
 ## ADDED Requirements
 
 ### Requirement: HTML Description Sanitization
