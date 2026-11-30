@@ -116,7 +116,7 @@ img {
 /* Search & Filters */
 .search-bar {
   display: grid;
-  grid-template-columns: 1fr repeat(2, minmax(170px, 210px)) auto;
+  grid-template-columns: 1fr repeat(3, minmax(155px, 195px)) auto;
   gap: 0.75rem;
   margin-bottom: 1.75rem;
   background: var(--bg-elevated);

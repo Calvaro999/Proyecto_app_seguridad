@@ -14,11 +14,14 @@ export function SearchBar({
   genre,
   onGenreChange,
   genres,
+  platform,
+  onPlatformChange,
+  platforms,
   ordering,
   onOrderingChange,
   onReset,
 }) {
-  const hasFilters = Boolean(search || genre || ordering !== '-added');
+  const hasFilters = Boolean(search || genre || platform || ordering !== '-added');
 
   return (
     <form
@@ -45,6 +48,20 @@ export function SearchBar({
         <option value="">Todos los géneros</option>
         {genres.map((item) => (
           <option key={item.id} value={item.slug}>
+            {item.name}
+          </option>
+        ))}
+      </select>
+
+      <select
+        className="select"
+        aria-label="Filtrar por plataforma"
+        value={platform}
+        onChange={(e) => onPlatformChange(e.target.value)}
+      >
+        <option value="">Todas las plataformas</option>
+        {platforms.map((item) => (
+          <option key={item.id} value={String(item.id)}>
             {item.name}
           </option>
         ))}
