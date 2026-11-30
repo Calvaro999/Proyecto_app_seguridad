@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { sanitizeGamesQuery, validateGameId } from './rawgClient.js';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { fetchFromRawg, sanitizeGamesQuery, validateGameId } from './rawgClient.js';
 
 describe('validateGameId', () => {
   it('acepta slugs e IDs numéricos válidos', () => {
@@ -45,5 +45,42 @@ describe('sanitizeGamesQuery', () => {
     expect(params.get('search')).toBe('zelda');
     expect(params.get('ordering')).toBe('-metacritic');
     expect(params.get('genres')).toBe('action,rpg');
+  });
+});
+
+describe('fetchFromRawg', () => {
+  const originalKey = process.env.RAWG_API_KEY;
+
+  beforeEach(() => {
+    process.env.RAWG_API_KEY = 'fake-test-key-123';
+  });
+
+  afterEach(() => {
+    process.env.RAWG_API_KEY = originalKey;
+    vi.restoreAllMocks();
+  });
+
+  it('maneja error HTTP 401 (API Key inválida) sin exponer la clave', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 401 })
+    );
+
+    await expect(fetchFromRawg('/games')).rejects.toMatchObject({
+      status: 401,
+      message: 'API Key de RAWG inválida o no autorizada.',
+    });
+  });
+
+  it('maneja error HTTP 429 (límite de peticiones)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 429 })
+    );
+
+    await expect(fetchFromRawg('/games', new URLSearchParams({ page: '2' }))).rejects.toMatchObject({
+      status: 429,
+      message: 'Límite de peticiones de la API de RAWG alcanzado. Inténtalo más tarde.',
+    });
   });
 });

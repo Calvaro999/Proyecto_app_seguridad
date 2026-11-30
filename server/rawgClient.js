@@ -75,6 +75,12 @@ export function sanitizeGamesQuery(query = {}) {
   return params;
 }
 
+const RAWG_ERROR_MAP = {
+  401: { status: 401, message: 'API Key de RAWG inválida o no autorizada.' },
+  404: { status: 404, message: 'Recurso no encontrado en RAWG.' },
+  429: { status: 429, message: 'Límite de peticiones de la API de RAWG alcanzado. Inténtalo más tarde.' },
+};
+
 export async function fetchFromRawg(endpoint, searchParams = new URLSearchParams()) {
   const apiKey = process.env.RAWG_API_KEY;
   if (!apiKey || apiKey === 'tu_api_key_de_rawg_aqui') {
@@ -102,12 +108,11 @@ export async function fetchFromRawg(endpoint, searchParams = new URLSearchParams
   });
 
   if (!response.ok) {
+    const mapped = RAWG_ERROR_MAP[response.status];
     const err = new Error(
-      response.status === 404
-        ? 'Recurso no encontrado en RAWG.'
-        : 'Error al consultar la API externa de RAWG.'
+      mapped ? mapped.message : 'Error al consultar la API externa de RAWG.'
     );
-    err.status = response.status === 404 ? 404 : 502;
+    err.status = mapped ? mapped.status : 502;
     throw err;
   }
 
