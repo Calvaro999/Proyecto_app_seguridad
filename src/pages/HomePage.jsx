@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchGames, fetchGenres } from '../services/gamesApi';
+import { fetchGames, fetchGenres, fetchPlatforms } from '../services/gamesApi';
 import { useDebounce } from '../hooks/useDebounce';
 import { SearchBar } from '../components/SearchBar';
 import { GameCard } from '../components/GameCard';
@@ -8,8 +8,10 @@ import { SkeletonGrid } from '../components/SkeletonGrid';
 export function HomePage() {
   const [games, setGames] = useState([]);
   const [genres, setGenres] = useState([]);
+  const [platforms, setPlatforms] = useState([]);
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('');
+  const [platform, setPlatform] = useState('');
   const [ordering, setOrdering] = useState('-added');
   const [page, setPage] = useState(1);
   const [hasNext, setHasNext] = useState(false);
@@ -21,15 +23,17 @@ export function HomePage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchGenres({ signal: controller.signal })
-      .then((data) => {
-        if (Array.isArray(data.results)) {
-          setGenres(data.results);
-        }
-      })
-      .catch(() => {
-        // Los géneros son opcionales; si fallan no bloqueamos el catálogo principal
-      });
+    Promise.all([
+      fetchGenres({ signal: controller.signal }).catch(() => ({ results: [] })),
+      fetchPlatforms({ signal: controller.signal }).catch(() => ({ results: [] })),
+    ]).then(([genresData, platformsData]) => {
+      if (Array.isArray(genresData.results)) {
+        setGenres(genresData.results);
+      }
+      if (Array.isArray(platformsData.results)) {
+        setPlatforms(platformsData.results);
+      }
+    });
     return () => controller.abort();
   }, []);
 
@@ -45,6 +49,7 @@ export function HomePage() {
         search: debouncedSearch,
         ordering,
         genres: genre,
+        platforms: platform,
       },
       { signal: controller.signal }
     )
@@ -65,7 +70,7 @@ export function HomePage() {
       });
 
     return () => controller.abort();
-  }, [page, debouncedSearch, ordering, genre]);
+  }, [page, debouncedSearch, ordering, genre, platform]);
 
   const handleSearchChange = (value) => {
     setSearch(value);
@@ -77,6 +82,11 @@ export function HomePage() {
     setPage(1);
   };
 
+  const handlePlatformChange = (value) => {
+    setPlatform(value);
+    setPage(1);
+  };
+
   const handleOrderingChange = (value) => {
     setOrdering(value);
     setPage(1);
@@ -85,6 +95,7 @@ export function HomePage() {
   const handleReset = () => {
     setSearch('');
     setGenre('');
+    setPlatform('');
     setOrdering('-added');
     setPage(1);
   };
@@ -104,6 +115,9 @@ export function HomePage() {
         genre={genre}
         onGenreChange={handleGenreChange}
         genres={genres}
+        platform={platform}
+        onPlatformChange={handlePlatformChange}
+        platforms={platforms}
         ordering={ordering}
         onOrderingChange={handleOrderingChange}
         onReset={handleReset}
