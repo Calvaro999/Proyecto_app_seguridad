@@ -14,6 +14,10 @@ describe('GameCard', () => {
       metacritic: 96,
       background_image: 'https://media.rawg.io/media/games/elden.jpg',
       genres: [{ id: 4, name: 'Action' }, { id: 5, name: 'RPG' }],
+      parent_platforms: [
+        { platform: { id: 1, name: 'PC' } },
+        { platform: { id: 2, name: 'PlayStation' } },
+      ],
     };
 
     render(
@@ -26,6 +30,8 @@ describe('GameCard', () => {
     expect(screen.getByText('Año: 2022')).toBeInTheDocument();
     expect(screen.getByText('96')).toBeInTheDocument();
     expect(screen.getByText('Action')).toBeInTheDocument();
+    expect(screen.getByText('PC')).toBeInTheDocument();
+    expect(screen.getByText('PlayStation')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Elden Ring' })).toHaveAttribute(
       'src',
       'https://media.rawg.io/media/games/elden.jpg'
