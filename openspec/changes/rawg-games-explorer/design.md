@@ -17,9 +17,9 @@ Una SPA en React pura que llame directamente a `https://api.rawg.io/api` obliga 
 
 ## Bloque Obligatorio de Seguridad
 
-- **Protección de secretos**: `RAWG_API_KEY` reside exclusivamente en `.env` (excluido por `.gitignore`) y se inyecta únicamente en `server/rawgClient.js`. Prohibido usar prefijos `VITE_*` o exponer claves en respuestas HTTP.
-- **Sanitización del DOM**: Todo HTML externo (`game.description`) se sanea con `DOMPurify` (`ALLOWED_TAGS` estricta y `ALLOWED_ATTR: []`). Toda URL externa o de imagen se valida por protocolo (`https:` / `http:`) bloqueando `javascript:` y `data:`.
-- **Endurecimiento del servidor BFF**: `helmet`, `cors` restringido a `CLIENT_ORIGIN`, `express-rate-limit` en `/api/*`, validación estricta de `id` y parámetros de consulta, y mensajes de error genéricos sin trazas internas.
+- **Gestión de secretos (`.env` y `.gitignore`)**: La `API_KEY` de RAWG nunca puede escribirse "a fuego" (*hardcoded*) en el código fuente ni subirse a GitHub. Se lee únicamente desde variables de entorno (`.env`) en el servidor, `.env` está bloqueado en `.gitignore` y se incluye `.env.example` como plantilla sin claves reales.
+- **Prevención de XSS (Inyección de HTML)**: Al pintar descripciones o nombres provenientes de la API externa en el DOM, está prohibido usar `innerHTML` sin sanitizar; se emplea el renderizado seguro de React (escape automático equivalente a `textContent`) para nombres/metadatos y `DOMPurify` (`ALLOWED_TAGS` estricta y `ALLOWED_ATTR: []`) para descripciones HTML.
+- **Seguridad de arquitectura (Frontend puro vs. Backend/Proxy)**: En una aplicación solo Frontend (HTML/JS o React estático) que llame directamente a RAWG, aunque se use `.env` en local, al compilar el frontend para el navegador la API Key viaja en la petición de red y cualquiera puede verla en las DevTools (`F12`). **Decisión arquitectónica**: NO asumimos ese límite; se implementa un **proxy backend BFF en Express (`server/index.js`)** para ocultar completamente `RAWG_API_KEY` en el servidor y aplicar `helmet`, `cors` restringido y `express-rate-limit`.
 
 ## Decisions
 
