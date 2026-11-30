@@ -77,6 +77,16 @@ export function createApp() {
     }
   });
 
+  app.get('/api/platforms', async (_req, res, next) => {
+    try {
+      const params = new URLSearchParams({ page_size: '20', ordering: '-games_count' });
+      const data = await fetchFromRawg('/platforms', params);
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.get('/api/games/:id', async (req, res, next) => {
     try {
       const id = validateGameId(req.params.id);
