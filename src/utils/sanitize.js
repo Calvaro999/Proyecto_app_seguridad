@@ -61,5 +61,11 @@ export function sanitizeSearchInput(value) {
   if (typeof value !== 'string') {
     return '';
   }
-  return value.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 100);
+  return Array.from(value)
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code >= 32 && code !== 127;
+    })
+    .join('')
+    .slice(0, 100);
 }
